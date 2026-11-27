@@ -1,12 +1,12 @@
 /* See LICENSE file for copyright and license details. */
 
 /* appearance */
-static const unsigned int borderpx  = 1;        /* border pixel of windows */
+static const unsigned int borderpx  = 4;        /* border pixel of windows */
 static const unsigned int snap      = 32;       /* snap pixel */
 static const int showbar            = 1;        /* 0 means no bar */
 static const int topbar             = 1;        /* 0 means bottom bar */
-static const char *fonts[]          = { "monospace:size=10" };
-static const char dmenufont[]       = "monospace:size=10";
+static const char *fonts[]          = { "Terminus (TTF):size=12" };
+static const char dmenufont[]       = "Terminus (TTF):size=12";
 static const char col_gray1[]       = "#222222";
 static const char col_gray2[]       = "#444444";
 static const char col_gray3[]       = "#bbbbbb";
@@ -27,8 +27,9 @@ static const Rule rules[] = {
 	 *	WM_NAME(STRING) = title
 	 */
 	/* class      instance    title       tags mask     isfloating   monitor */
-	{ "Gimp",     NULL,       NULL,       0,            1,           -1 },
-	{ "Firefox",  NULL,       NULL,       1 << 8,       0,           -1 },
+	{ "Nsxiv",    NULL,          NULL,       0,          1,           -1 },
+	{ "nchat",    NULL,          NULL,       1 << 5,     1,            1 },
+	{ "librewolf",NULL,          "Picture-in-Picture", 0,1,		      -1 },
 };
 
 /* layout(s) */
@@ -37,7 +38,10 @@ static const int nmaster     = 1;    /* number of clients in master area */
 static const int resizehints = 1;    /* 1 means respect size hints in tiled resizals */
 static const int lockfullscreen = 1; /* 1 will force focus on the fullscreen window */
 static const int refreshrate = 120;  /* refresh rate (per second) for client move/resize */
-
+ 
+static const int maxnmaster = 2; /* maximum number of masters */
+static const int minnmaster = 0; /* minimum numer of masters*/
+ 
 static const Layout layouts[] = {
 	/* symbol     arrange function */
 	{ "[]=",      tile },    /* first entry is default */
@@ -46,7 +50,7 @@ static const Layout layouts[] = {
 };
 
 /* key definitions */
-#define MODKEY Mod1Mask
+#define MODKEY Mod4Mask
 #define TAGKEYS(KEY,TAG) \
 	{ MODKEY,                       KEY,      view,           {.ui = 1 << TAG} }, \
 	{ MODKEY|ControlMask,           KEY,      toggleview,     {.ui = 1 << TAG} }, \
@@ -57,12 +61,25 @@ static const Layout layouts[] = {
 #define SHCMD(cmd) { .v = (const char*[]){ "/bin/sh", "-c", cmd, NULL } }
 
 /* commands */
-static char dmenumon[8]; /* component of dmenucmd, manipulated in spawn() */
+static const char *volumep[]   = { "wpctl", "set-volume","-l", "1.1", "@DEFAULT_SINK@", "0.02+", NULL };
+static const char *volumem[]   = { "wpctl", "set-volume", "@DEFAULT_SINK@", "0.02-", NULL };
+static const char *volumez[]   = { "wpctl", "set-volume", "@DEFAULT_SINK@", "1.10-", NULL };
+static const char *librewolf[] = { "librewolf", NULL};
+static const char *maimclip[]  = { "/bin/sh", "-c", "maim -s -b 4 -c 0,0.33,0.46 | xclip -selection clipboard -t image/png", NULL}; 
+
+/*-----------------------------------------------------------------------------*/
+static char dmenumon[2] = "0"; /* component of dmenucmd, manipulated in spawn() */
 static const char *dmenucmd[] = { "dmenu_run", "-m", dmenumon, "-fn", dmenufont, "-nb", col_gray1, "-nf", col_gray3, "-sb", col_cyan, "-sf", col_gray4, NULL };
 static const char *termcmd[]  = { "st", NULL };
 
 static const Key keys[] = {
 	/* modifier                     key        function        argument */
+	{ MODKEY|ShiftMask,             XK_r,      spawn,          {.v = maimclip } },
+	{ MODKEY,                       XK_F9,     spawn,          {.v = volumep } },
+	{ MODKEY,                       XK_F8,     spawn,          {.v = volumem } }, 
+	{ MODKEY|ShiftMask,             XK_F8,     spawn,          {.v = volumez } }, 
+	{ MODKEY|ShiftMask,             XK_p,      spawn,          {.v = librewolf} },
+	/*------------------------------------------------------------------*/
 	{ MODKEY,                       XK_p,      spawn,          {.v = dmenucmd } },
 	{ MODKEY|ShiftMask,             XK_Return, spawn,          {.v = termcmd } },
 	{ MODKEY,                       XK_b,      togglebar,      {0} },
